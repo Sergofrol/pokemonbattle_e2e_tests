@@ -1,3 +1,4 @@
+import time
 import allure
 
 from data.card_data import CARD_NUMBER, CARD_DATE, CARD_CSV, CARD_NAME, SECURE_CODE
@@ -42,19 +43,16 @@ def test_buy_premium(driver, authorized_user, prepare_not_active_premium):
     assert driver.current_url == "https://pokemonbattle.ru/payment/0"
     driver.implicitly_wait(1)
     card_number = driver.find_element(*PaymentsPageLocators.card_number)
-    card_number.send_keys(CARD_NUMBER)
-
+    driver.execute_script("arguments[0].value = arguments[1];", card_number, CARD_NUMBER)
     card_date = driver.find_element(*PaymentsPageLocators.card_date)
     card_date.send_keys(CARD_DATE)
-
+    time.sleep(1)
     card_csv = driver.find_element(*PaymentsPageLocators.card_csv)
     card_csv.send_keys(CARD_CSV)
 
     card_name = driver.find_element(*PaymentsPageLocators.card_name)
     card_name.send_keys(CARD_NAME)
-
     driver.find_element(*PaymentsPageLocators.button_payment).click()
-
     assert driver.current_url == "https://pokemonbattle.ru/payment_3ds"
 
     secure_number = driver.find_element(*PaymentsPageLocators.secure_number)
