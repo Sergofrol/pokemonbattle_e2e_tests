@@ -1,5 +1,7 @@
-import time
+from selenium.webdriver.support import expected_conditions as EC
+
 import allure
+from selenium.webdriver.support.wait import WebDriverWait
 
 from data.card_data import CARD_NUMBER, CARD_DATE, CARD_CSV, CARD_NAME, SECURE_CODE
 
@@ -15,6 +17,7 @@ def test_page_trainers(driver, authorized_user):
     driver.implicitly_wait(1)
     driver.find_element(*TrainerPageLocators.menu_premium)
 
+
 @allure.title("Переход на страницу покупки премиума")
 def test_page_premium(driver, authorized_user):
     driver.implicitly_wait(1)
@@ -25,12 +28,14 @@ def test_page_premium(driver, authorized_user):
 
     assert driver.current_url == "https://pokemonbattle.ru/premium"
 
+
 @allure.title("Проверка активной ачивки «Начало большого пути»")
 def test_achievements_beginner(driver, authorized_user):
     driver.implicitly_wait(1)
     driver.find_element(*TrainerPageLocators.card_trainer_id).click()
     driver.implicitly_wait(1)
     driver.find_element(*TrainerPageLocators.achievements_beginner)
+
 
 @allure.title("Покупка премиума")
 def test_buy_premium(driver, authorized_user, prepare_not_active_premium):
@@ -45,8 +50,12 @@ def test_buy_premium(driver, authorized_user, prepare_not_active_premium):
     card_number = driver.find_element(*PaymentsPageLocators.card_number)
     driver.execute_script("arguments[0].value = arguments[1];", card_number, CARD_NUMBER)
     card_date = driver.find_element(*PaymentsPageLocators.card_date)
+    card_date.click()
     card_date.send_keys(CARD_DATE)
-    time.sleep(1)
+    wait = WebDriverWait(driver, 2)
+    wait.until(
+        EC.invisibility_of_element_located(PaymentsPageLocators.validation_data)
+    )
     card_csv = driver.find_element(*PaymentsPageLocators.card_csv)
     card_csv.send_keys(CARD_CSV)
 
@@ -65,6 +74,7 @@ def test_buy_premium(driver, authorized_user, prepare_not_active_premium):
     driver.find_element(*PaymentsPageLocators.button_return_to_the_store).click()
     driver.find_element(*PremiumPageLocators.success_premium)
     driver.find_element(*TrainerPageLocators.label_premium)
+
 
 @allure.title("Отмена премиума")
 def test_cancel_premium(driver, authorized_user, prepare_active_premium):

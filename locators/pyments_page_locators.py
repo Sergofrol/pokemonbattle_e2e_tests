@@ -11,3 +11,4 @@ class PaymentsPageLocators:
     secure_number = (By.CSS_SELECTOR, ".threeds_number")
     success_payment = (By.XPATH, ".//*[contains(text(), 'Покупка прошла успешно')]")
     button_return_to_the_store = (By.CSS_SELECTOR, ".payment_status_back")
+    validation_data = (By.XPATH, ".//*[contains(text(), 'Неверный срок')]")
