@@ -7,10 +7,14 @@ import requests
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from dotenv import load_dotenv
+from selenium.webdriver.support.wait import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 from data.api_constanse import ENDPOINT_ME, ENDPOINT_CANCEL_PREMIUM, ENDPOINT_PAYMENTS
 from data.card_data import VALID_CARD_PARAMS
+from helpers.api_helpers import ApiSession
 from locators.login_page_locators import LoginPokemonsLocator
+from locators.trainer_page_locators import TrainerPageLocators
 
 
 @pytest.fixture
@@ -40,6 +44,10 @@ def authorized_user(driver):
     login_button = driver.find_element(*LoginPokemonsLocator.login_button)
     login_button.click()
 
+    wait = WebDriverWait(driver, 2)
+    wait.until(EC.visibility_of_element_located(TrainerPageLocators.card_trainer_id))
+    assert driver.current_url == "https://pokemonbattle.ru/"
+
     yield driver
 
 
@@ -47,7 +55,7 @@ def authorized_user(driver):
 def api_session():
     with requests.Session() as session:
         session.headers.update({"trainer_token": os.getenv("POKEMONBATTLE_TOKEN")})
-        yield session
+        yield ApiSession(session)
 
 
 @allure.title("Проверка отключение премиума")
@@ -64,7 +72,7 @@ def prepare_not_active_premium(api_session):
                 ENDPOINT_CANCEL_PREMIUM
             )
         status_code_cancel_payments = response_cancel_payments.status_code
-        with allure.step(f"Проверка статус кода: {status_code_cancel_payments}"):
+        with allure.step(f"Проверка статус кода: {status_code_cancel_payments} == 200"):
             assert status_code_cancel_payments == HTTPStatus.OK
     yield
     with allure.step("Отмена премиума"):
@@ -91,7 +99,7 @@ def prepare_active_premium(api_session):
                 }
             )
         status_code = response.status_code
-        with allure.step(f"Проверка статус кода: {status_code}"):
+        with allure.step(f"Проверка статус кода: {status_code} == 200"):
             assert response.status_code == HTTPStatus.OK
         body = response.json()
         assert body["message"] == "Транзакция успешна"
