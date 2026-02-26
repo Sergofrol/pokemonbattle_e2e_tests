@@ -36,12 +36,12 @@ def load_env():
 def authorized_user(driver):
     driver.get("https://pokemonbattle.ru/login")
 
-    login_input = driver.find_element(*LoginPokemonsLocator.login_input)
+    login_input = driver.find_element(*LoginPokemonsLocator.LOGIN_INPUT)
     login_input.send_keys(os.getenv("LOGIN"))
-    password_input = driver.find_element(*LoginPokemonsLocator.password_input)
+    password_input = driver.find_element(*LoginPokemonsLocator.PASSWORD_INPUT)
     password_input.send_keys(os.getenv("PASSWORD"))
 
-    login_button = driver.find_element(*LoginPokemonsLocator.login_button)
+    login_button = driver.find_element(*LoginPokemonsLocator.LOGIN_BUTTON)
     login_button.click()
 
     wait = WebDriverWait(driver, 2)
