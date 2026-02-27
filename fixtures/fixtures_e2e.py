@@ -7,14 +7,11 @@ import requests
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from dotenv import load_dotenv
-from selenium.webdriver.support.wait import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 
 from data.api_constanse import ENDPOINT_ME, ENDPOINT_CANCEL_PREMIUM, ENDPOINT_PAYMENTS
 from data.card_data import VALID_CARD_PARAMS
 from helpers.api_helpers import ApiSession
-from locators.login_page_locators import LoginPokemonsLocator
-from locators.trainer_page_locators import TrainerPageLocators
+from pages.login_page import LoginPage
 
 
 @pytest.fixture
@@ -34,20 +31,9 @@ def load_env():
 
 @pytest.fixture()
 def authorized_user(driver):
-    driver.get("https://pokemonbattle.ru/login")
-
-    login_input = driver.find_element(*LoginPokemonsLocator.LOGIN_INPUT)
-    login_input.send_keys(os.getenv("LOGIN"))
-    password_input = driver.find_element(*LoginPokemonsLocator.PASSWORD_INPUT)
-    password_input.send_keys(os.getenv("PASSWORD"))
-
-    login_button = driver.find_element(*LoginPokemonsLocator.LOGIN_BUTTON)
-    login_button.click()
-
-    wait = WebDriverWait(driver, 2)
-    wait.until(EC.visibility_of_element_located(TrainerPageLocators.card_trainer_id))
-    assert driver.current_url == "https://pokemonbattle.ru/"
-
+    login_page = LoginPage(driver)
+    login_page.open_page()
+    login_page.login()
     yield driver
 
 
@@ -72,7 +58,7 @@ def prepare_not_active_premium(api_session):
                 ENDPOINT_CANCEL_PREMIUM
             )
         status_code_cancel_payments = response_cancel_payments.status_code
-        with allure.step(f"Проверка статус кода: {status_code_cancel_payments} == 200"):
+        with allure.step(f"Проверка статус кода: {status_code_cancel_payments}"):
             assert status_code_cancel_payments == HTTPStatus.OK
     yield
     with allure.step("Отмена премиума"):
@@ -99,7 +85,7 @@ def prepare_active_premium(api_session):
                 }
             )
         status_code = response.status_code
-        with allure.step(f"Проверка статус кода: {status_code} == 200"):
+        with allure.step(f"Проверка статус кода: {status_code}"):
             assert response.status_code == HTTPStatus.OK
         body = response.json()
         assert body["message"] == "Транзакция успешна"

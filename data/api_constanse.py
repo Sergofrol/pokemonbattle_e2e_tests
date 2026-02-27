@@ -7,3 +7,8 @@ ENDPOINT_ME = f"{BASE_URL}/me"
 BASE_LAVKA_URL = "https://lavka.pokemonbattle.ru"
 ENDPOINT_PAYMENTS = f"{BASE_LAVKA_URL}/payments"
 ENDPOINT_CANCEL_PREMIUM = f"{BASE_LAVKA_URL}/cancel_premium"
+
+UI_BASE_URL = "https://pokemonbattle.ru"
+UI_PAYMENT_URL = f"{UI_BASE_URL}/payment/0"
+UI_PAYMENT_CONFIRMATION_URL = f"{UI_BASE_URL}/payment_3ds"
+UI_PREMIUM_PAGE_URL = f"{UI_BASE_URL}/premium"
