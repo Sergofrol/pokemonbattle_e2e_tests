@@ -30,7 +30,7 @@ def load_env():
 
 
 @pytest.fixture()
-def authorized_user(driver):
+def authorized_user(driver, load_env):
     login_page = LoginPage(driver)
     login_page.open_page()
     login_page.login()

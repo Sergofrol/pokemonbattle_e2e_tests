@@ -1,13 +1,15 @@
 import os
+import time
 
+from dotenv import load_dotenv
 from selenium.webdriver.common.by import By
 
-from data.api_constanse import UI_BASE_URL
+from data.api_constanse import UI_TRAINER_URL
 from pages.base_page import BasePage
 
 
 class LoginPage(BasePage):
-    URL = f"{UI_BASE_URL}/login"
+    URL = f"{UI_TRAINER_URL}/login"
 
     LOGIN_INPUT = (By.ID, "k_email")
     PASSWORD_INPUT = (By.ID, "k_password")
@@ -19,7 +21,14 @@ class LoginPage(BasePage):
     def open_page(self):
         self.open(self.URL)
 
-    def login(self, email: str = None, pwd: str = None):
-        self.driver.find_element(*self.LOGIN_INPUT).send_keys(email or os.getenv('LOGIN'))
-        self.driver.find_element(*self.PASSWORD_INPUT).send_keys(pwd or os.getenv('PASSWORD'))
-        self.driver.find_element(*self.LOGIN_BUTTON).click()
+    def login(self, email = os.getenv('LOGIN'), pwd = os.getenv('PASSWORD')):
+        self.type(self.LOGIN_INPUT, str(email))
+        self.type(self.PASSWORD_INPUT, str(pwd))
+        self.click(self.LOGIN_BUTTON)
+
+    def should_be_loaded(self):
+        self.find_visible_element(self.LOGIN_BUTTON)
+        self.wait.until(
+            lambda d: d.execute_script("return document.readyState") == "complete"
+        )
+        time.sleep(1)
