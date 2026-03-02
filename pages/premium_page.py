@@ -2,6 +2,7 @@ from selenium.webdriver.common.by import By
 
 from data.api_constanse import UI_PREMIUM_PAGE_URL
 from pages.base_page import BasePage
+from pages.trainer_page import TrainerPage
 
 
 class PremiumPage(BasePage):
@@ -24,16 +25,21 @@ class PremiumPage(BasePage):
         self.find_visible_element(self.PREMIUM_MAIN_PAGE)
 
     def go_to_payment(self):
-        pass
-
-    def buy_premium(self, card_details=None):
-        pass
+        self.open_page()
+        self.type(PremiumPage.COUNT_DAYS, "7")
+        self.click(PremiumPage.BUTTON_PREMIUM)
 
     def is_premium_active(self):
-        pass
+        elem = self.find_element(PremiumPage.SUCCESS_PREMIUM)
+        return elem.is_displayed()
 
     def check_premium_active(self):
-        pass
+        elem = self.find_visible_element(TrainerPage.LABEL_PREMIUM)
+        return elem.is_displayed()
 
     def cancel_premium(self):
-        pass
+        self.open_page()
+        self.find_element(PremiumPage.PREMIUM_CONNECTED)
+        self.click(PremiumPage.BUTTON_CANCEL_PREMIUM)
+        self.find_element(PremiumPage.PRE_TITLE_PREMIUM)
+        self.click(PremiumPage.BUTTON_CANCEL_GO_PREMIUM)

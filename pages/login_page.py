@@ -1,12 +1,14 @@
 import os
 import time
 
+import allure
 from dotenv import load_dotenv
 from selenium.webdriver.common.by import By
 
 from data.api_constanse import UI_TRAINER_URL
 from pages.base_page import BasePage
 
+load_dotenv()
 
 class LoginPage(BasePage):
     URL = f"{UI_TRAINER_URL}/login"
@@ -21,7 +23,7 @@ class LoginPage(BasePage):
     def open_page(self):
         self.open(self.URL)
 
-    def login(self, email = os.getenv('LOGIN'), pwd = os.getenv('PASSWORD')):
+    def login(self, email=os.getenv('LOGIN'), pwd=os.getenv('PASSWORD')):
         self.type(self.LOGIN_INPUT, str(email))
         self.type(self.PASSWORD_INPUT, str(pwd))
         self.click(self.LOGIN_BUTTON)

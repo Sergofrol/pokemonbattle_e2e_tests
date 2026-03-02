@@ -30,10 +30,12 @@ def load_env():
 
 
 @pytest.fixture()
-def authorized_user(driver, load_env):
+def authorized_user(driver):
     login_page = LoginPage(driver)
-    login_page.open_page()
-    login_page.login()
+    with allure.step("Открытие страницы аутентификации"):
+        login_page.open_page()
+    with allure.step("Аутентификация"):
+        login_page.login()
     yield driver
 
 

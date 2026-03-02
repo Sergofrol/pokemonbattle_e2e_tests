@@ -1,3 +1,4 @@
+import allure
 from selenium.webdriver.common.by import By
 
 from data.api_constanse import TRAINER_ID, UI_TRAINER_URL
@@ -20,5 +21,6 @@ class TrainerPage(BasePage):
     def go_to_buy_premium(self):
         pass
 
+    @allure.step("Ожидаем загрузки страницы тренера")
     def should_be_loaded(self):
         self.find_visible_element(self.CARD_TRAINER_ID)

@@ -1,3 +1,4 @@
+import allure
 from selenium.webdriver.common.by import By
 
 from data.api_constanse import TRAINER_ID
