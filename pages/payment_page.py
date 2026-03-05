@@ -1,12 +1,8 @@
-from asyncio.proactor_events import BaseProactorEventLoop
-
 from selenium.webdriver.common.by import By
 
 from data.api_constanse import UI_PAYMENT_URL
-from data.card_data import CARD_NUMBER, CARD_DATE, CARD_CSV, CARD_NAME, SECURE_CODE
-from pages import premium_page
+from data.card_data import VALUE_CARD_NUMBER, VALUE_CARD_DATE, VALUE_CARD_CSV, VALUE_CARD_NAME
 from pages.base_page import BasePage
-from pages.premium_page import PremiumPage
 
 
 class PaymentPage(BasePage):
@@ -22,6 +18,8 @@ class PaymentPage(BasePage):
     BUTTON_RETURN_TO_THE_STORE = (By.CSS_SELECTOR, ".payment_status_back")
     VALIDATION_DATA = (By.XPATH, ".//*[contains(text(), 'Неверный срок')]")
     PAGE_LOGO = (By.CLASS_NAME, "payment_header_content_logo")
+    PAYMENT_PAGE_CONTENT = (By.CSS_SELECTOR, ".payment_page_content")
+    VALIDATION_NUMBER_CARD = (By.XPATH, ".//*[contains(text(), 'Неверный номер карты')]")
 
     def __init__(self, driver):
         super().__init__(driver)
@@ -29,14 +27,14 @@ class PaymentPage(BasePage):
     def should_be_loaded(self):
         self.find_visible_element(self.PAGE_LOGO)
 
-    def enter_card_details(self, card_number=CARD_NUMBER, card_date=CARD_DATE, card_csv=CARD_CSV,
-                           card_holder=CARD_NAME):
-        self.set_element_value_js(PaymentPage.CARD_NUMBER, card_number)
-        self.find_element(PaymentPage.CARD_DATE)
-        self.type(PaymentPage.CARD_DATE, card_date)
-        self.find_invisible_element(PaymentPage.VALIDATION_DATA)
-        self.type(PaymentPage.CARD_CSV, card_csv)
-        self.type(PaymentPage.CARD_NAME, card_holder)
+    def enter_card_details(self, card_number=VALUE_CARD_NUMBER, card_date=VALUE_CARD_DATE, card_csv=VALUE_CARD_CSV,
+                           card_holder=VALUE_CARD_NAME):
+        self.set_element_value_js(self.CARD_NUMBER, card_number)
+        self.find_element(self.CARD_DATE)
+        self.type(self.CARD_DATE, card_date)
+        self.find_invisible_element(self.VALIDATION_DATA)
+        self.type(self.CARD_CSV, card_csv)
+        self.type(self.CARD_NAME, card_holder)
         self.click(PaymentPage.BUTTON_PAYMENT)
 
     def complete_payment(self, sms_code=SECURE_NUMBER):
@@ -48,3 +46,43 @@ class PaymentPage(BasePage):
 
     def go_back(self):
         self.click(PaymentPage.BUTTON_RETURN_TO_THE_STORE)
+
+    def valid_card_details(self, card_number=VALUE_CARD_NUMBER, card_date=VALUE_CARD_DATE, card_csv=VALUE_CARD_CSV,
+                           card_holder=VALUE_CARD_NAME):
+        self.set_element_value_js(self.CARD_NUMBER, card_number)
+        self.find_element(self.CARD_DATE)
+        self.type(self.CARD_DATE, card_date)
+        self.find_invisible_element(self.VALIDATION_DATA)
+        self.type(self.CARD_CSV, card_csv)
+        self.type(self.CARD_NAME, card_holder)
+        self.click(self.PAYMENT_PAGE_CONTENT)
+
+    def take_payment_screenshot(self, screenshot_test, name):
+        screenshot_test(self.driver, name=name, element=self.PAYMENT_PAGE_CONTENT)
+
+    def wait_validate_visible(self, by_locator: tuple[str, str]):  # дожидаемся что текст ошибки виден
+        self.wait.until(
+            lambda d: d.find_element(*by_locator).get_attribute("style").strip() == ""
+        )
+
+    def fill_form(self, data: dict):
+        if "card_number" in data:
+            self.find_visible_element(self.CARD_NUMBER).send_keys(data["card_number"])
+            self.wait_validate_visible(self.VALIDATION_NUMBER_CARD)
+
+        if "expiry_date" in data:
+            self.find_visible_element(self.CARD_DATE).send_keys(data["expiry_date"])
+            self.wait_validate_visible(self.VALIDATION_DATA)
+
+        if "cvv" in data:
+            self.find_visible_element(self.CARD_CSV).send_keys(data["cvv"])
+
+        if "holder" in data:
+            self.find_visible_element(self.CARD_NAME).send_keys(data["holder"])
+
+        self.click(self.PAYMENT_PAGE_CONTENT)
+
+    def take_screenshot_of_payment_form(self, screenshot_test, name):
+        """Сделать скриншот формы оплаты"""
+        screenshot_test(self.driver, name=f"Screenshot_{name}.png",
+                        element=self.PAYMENT_PAGE_CONTENT)

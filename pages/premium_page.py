@@ -1,6 +1,8 @@
+import allure
 from selenium.webdriver.common.by import By
 
 from data.api_constanse import UI_PREMIUM_PAGE_URL
+from fixtures.fixtures_e2e import screenshot_test, driver
 from pages.base_page import BasePage
 from pages.trainer_page import TrainerPage
 
@@ -17,6 +19,7 @@ class PremiumPage(BasePage):
     BUTTON_CANCEL_GO_PREMIUM = (By.ID, "cancel-go-premium")
     SUCCESS_CANCEL_PREMIUM = (By.XPATH, ".//*[contains(text(), 'Вы отменили подписку :(')]")
     PREMIUM_MAIN_PAGE = (By.CLASS_NAME, "k_page_main_premium")
+    COST_DAYS = (By.CSS_SELECTOR, ".k_skidka_premium")
 
     def __init__(self, driver):
         super().__init__(driver)
@@ -24,6 +27,7 @@ class PremiumPage(BasePage):
     def should_be_loaded(self):
         self.find_visible_element(self.PREMIUM_MAIN_PAGE)
 
+    @allure.step("Ввод кол-ва дней премиума и переход на страницу ввода карты")
     def go_to_payment(self):
         self.open_page()
         self.type(PremiumPage.COUNT_DAYS, "7")
@@ -39,7 +43,21 @@ class PremiumPage(BasePage):
 
     def cancel_premium(self):
         self.open_page()
-        self.find_element(PremiumPage.PREMIUM_CONNECTED)
+        self.find_visible_element(PremiumPage.PREMIUM_CONNECTED)
         self.click(PremiumPage.BUTTON_CANCEL_PREMIUM)
-        self.find_element(PremiumPage.PRE_TITLE_PREMIUM)
+        self.find_visible_element(PremiumPage.PRE_TITLE_PREMIUM)
         self.click(PremiumPage.BUTTON_CANCEL_GO_PREMIUM)
+
+    def wait_discount_visible(self):  # дожидаемся что скидка полностью видна
+        self.wait.until(
+            lambda d: d.find_element(*self.COST_DAYS).get_attribute("style").strip() == ""
+        )
+
+    def type_and_wait_for_discount(self, by_locator: tuple[str, str], text: str):
+        elem = self.find_visible_element(by_locator)
+        elem.clear()
+        elem.send_keys(text)
+        self.wait_discount_visible()
+        self.click(self.PREMIUM_MAIN_PAGE)
+        return elem
+

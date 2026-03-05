@@ -1,9 +1,9 @@
-from selenium.webdriver.common.by import By
+from selenium.webdriver import ActionChains
 from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
-from data.api_constanse import UI_TRAINER_URL, TRAINER_ID
+from data.api_constanse import UI_TRAINER_URL
 
 
 class BasePage:
@@ -60,3 +60,8 @@ class BasePage:
         """Установить значение элемента"""
         elem = self.find_element(by_locator)
         self.driver.execute_script("arguments[0].value = arguments[1];", elem, value)
+
+    def focus_on_element(self, by_locator):
+        actions = ActionChains(self.driver)
+        element = self.find_element(by_locator)
+        actions.move_to_element(element).perform()

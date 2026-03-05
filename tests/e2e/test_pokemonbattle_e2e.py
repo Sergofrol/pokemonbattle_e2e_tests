@@ -1,7 +1,7 @@
 import allure
 
 from data.api_constanse import UI_PREMIUM_PAGE_URL, UI_PAYMENT_URL, UI_PAYMENT_CONFIRMATION_URL
-from data.card_data import CARD_NUMBER, CARD_DATE, CARD_CSV, CARD_NAME, SECURE_CODE
+from data.card_data import VALUE_CARD_NUMBER, VALUE_CARD_DATE, VALUE_CARD_CSV, VALUE_CARD_NAME, VALUE_SECURE_CODE
 
 from pages.payment_page import PaymentPage
 from pages.pokemons_page import PokemonsPage
@@ -21,8 +21,8 @@ class TestE2EPokemons:
             pokemonbattle_page.go_to_trainer_page()
         with allure.step("Проверяем, что на странице тренера появилось меню с премиумом"):
             trainer_page = TrainerPage(driver)
-            trainer_page.should_be_loaded()
-            assert trainer_page.find_element(TrainerPage.MENU_PREMIUM)
+            trainer_page.should_be_loaded(TrainerPage.MENU_PREMIUM)
+            assert trainer_page.find_visible_element(TrainerPage.MENU_PREMIUM)
 
 
     @allure.title("Переход на страницу покупки премиума")
@@ -40,6 +40,13 @@ class TestE2EPokemons:
         trainer_page.click(TrainerPage.CARD_TRAINER_ID)
         with allure.step("Проверяем, что достижение активно"):
             assert trainer_page.find_element(TrainerPage.ACHIEVEMENTS_BEGINNER)
+        trainer_page.focus_on_element(TrainerPage.ACHIEVEMENTS_BEGINNER)
+        trainer_page.find_visible_element(TrainerPage.POP_UP_BEGINNER)
+        context = trainer_page.find_all_visible_elements(TrainerPage.POP_UP_BEGINNER_CONTEXT)
+        assert len(context) == 2
+        assert context[0].text == "Начало большого пути"
+        assert context[1].text == "Первая победа"
+        assert sorted([context[0].text, context[1].text]) == sorted(["Начало большого пути", "Первая победа"])
 
 
     @allure.title("Покупка премиума")
@@ -49,11 +56,11 @@ class TestE2EPokemons:
         with allure.step("Переход на страницу ввода данных карты"):
             assert driver.current_url == UI_PAYMENT_URL
         payment_page = PaymentPage(premium_page.driver)
-        payment_page.enter_card_details(card_number=CARD_NUMBER, card_date=CARD_DATE, card_csv=CARD_CSV,
-                           card_holder=CARD_NAME)
+        payment_page.enter_card_details(card_number=VALUE_CARD_NUMBER, card_date=VALUE_CARD_DATE, card_csv=VALUE_CARD_CSV,
+                                        card_holder=VALUE_CARD_NAME)
         with allure.step("Переход на страницу подтверждения оплаты"):
             assert driver.current_url == UI_PAYMENT_CONFIRMATION_URL
-        payment_page.complete_payment(sms_code=SECURE_CODE)
+        payment_page.complete_payment(sms_code=VALUE_SECURE_CODE)
         with allure.step("Оплата успешна"):
             payment_page.get_payment_result()
         payment_page.go_back()
