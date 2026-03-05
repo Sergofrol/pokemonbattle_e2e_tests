@@ -1,0 +1,9 @@
+TRAINER_ID = "50976"
+
+BASE_URL = "https://api.pokemonbattle.ru/v2"
+ENDPOINT_TRAINERS = f"{BASE_URL}/trainers"
+ENDPOINT_ME = f"{BASE_URL}/me"
+
+BASE_LAVKA_URL = "https://lavka.pokemonbattle.ru"
+ENDPOINT_PAYMENTS = f"{BASE_LAVKA_URL}/payments"
+ENDPOINT_CANCEL_PREMIUM = f"{BASE_LAVKA_URL}/cancel_premium"
