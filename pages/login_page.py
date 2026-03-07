@@ -20,12 +20,12 @@ class LoginPage(BasePage):
         self.open(self.URL)
 
     def login(self):
-        self.should_be_loaded()
+        self.should_be_loaded_login()
         self.type(self.LOGIN_INPUT, os.getenv('LOGIN'))
         self.type(self.PASSWORD_INPUT, os.getenv('PASSWORD'))
         self.click(self.LOGIN_BUTTON)
 
-    def should_be_loaded(self):
+    def should_be_loaded_login(self):
         self.find_visible_element(self.LOGIN_BUTTON)
         self.wait.until(
             lambda d: d.execute_script("return document.readyState") == "complete"

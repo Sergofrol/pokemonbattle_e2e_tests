@@ -65,3 +65,6 @@ class BasePage:
         actions = ActionChains(self.driver)
         element = self.find_element(by_locator)
         actions.move_to_element(element).perform()
+
+    def should_be_loaded(self, by_locator: tuple[str, str]):
+        self.find_visible_element(by_locator)

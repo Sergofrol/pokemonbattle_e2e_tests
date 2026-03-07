@@ -41,8 +41,4 @@ class TrainerPage(BasePage):
 
     @allure.step("Переходим на страницу покупки премиума")
     def go_to_buy_premium(self):
-        self.click(TrainerPage.MENU_PREMIUM)
-
-    @allure.step("Ожидаем загрузки страницы тренера")
-    def should_be_loaded(self, by_locator: tuple[str, str]):
-        self.find_visible_element(by_locator)
+        self.click(self.MENU_PREMIUM)
