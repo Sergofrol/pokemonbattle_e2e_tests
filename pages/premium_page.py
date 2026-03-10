@@ -1,3 +1,5 @@
+import time
+
 import allure
 from selenium.webdriver.common.by import By
 
@@ -59,5 +61,6 @@ class PremiumPage(BasePage):
         elem.send_keys(text)
         self.wait_discount_visible()
         self.click(self.PREMIUM_MAIN_PAGE)
+        time.sleep(0.5)
         return elem
 

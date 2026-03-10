@@ -1,3 +1,5 @@
+import time
+
 from selenium.webdriver.common.by import By
 
 from data.api_constanse import UI_PAYMENT_URL
@@ -56,6 +58,7 @@ class PaymentPage(BasePage):
         self.type(self.CARD_CSV, card_csv)
         self.type(self.CARD_NAME, card_holder)
         self.click(self.PAYMENT_PAGE_CONTENT)
+        time.sleep(0.5)
 
     def take_payment_screenshot(self, screenshot_test, name):
         screenshot_test(self.driver, name=name, element=self.PAYMENT_PAGE_CONTENT)
