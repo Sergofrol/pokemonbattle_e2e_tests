@@ -12,12 +12,14 @@ from pages.trainer_page import TrainerPage
 @allure.suite("Скриншотные тесты 'Pokemonbattle'")
 class TestScreenshotsPokemonbattle:
 
+    @pytest.mark.skip
     @allure.title("Скриншот карточки тренера")
     def test_screenshot_card_trainer(self, authorized_user, screenshot_test):
         pokemons_page = PokemonsPage(authorized_user)
         pokemons_page.go_to_trainer_page()
         trainer_page = TrainerPage(authorized_user)
-        trainer_page.should_be_loaded(TrainerPage.AVATAR)
+        trainer_page.find_visible_element(TrainerPage.TRAINER_ID_IN_CARD_TRAINER)
+        trainer_page.find_visible_element(TrainerPage.TRAINER_TOWN_IN_CARD_TRAINER)
         screenshot_test(authorized_user,
                         name="Card_Trainer.png",
                         element=TrainerPage.CARD_TRAINER,

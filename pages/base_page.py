@@ -9,9 +9,9 @@ from data.api_constanse import UI_TRAINER_URL
 class BasePage:
     URL = UI_TRAINER_URL
 
-    def __init__(self, driver, timeout=5):
+    def __init__(self, driver, timeout=10, poll_frequency=0.2):
         self.driver = driver
-        self.wait = WebDriverWait(self.driver, timeout)
+        self.wait = WebDriverWait(self.driver, timeout, poll_frequency)
 
     def open(self, url: str):
         self.driver.get(url)
@@ -32,6 +32,12 @@ class BasePage:
     def find_invisible_element(self, by_locator: tuple[str, str]):
         return self.wait.until(EC.invisibility_of_element_located(by_locator),
                                f"Элемент по локатору {by_locator} видим!")
+
+    def wait_invisible_elements(self, by_locator: tuple[str, str]):
+        elements = self.wait.until(EC.presence_of_all_elements_located(by_locator))
+        for element in elements:
+            self.wait.until(EC.invisibility_of_element(element),
+                            f"Элемент {element} по локатору {by_locator} не стал невидимым!")
 
     def find_all_visible_elements(self, by_locator: tuple[str, str]) -> list:
         return self.wait.until(EC.visibility_of_all_elements_located(by_locator),

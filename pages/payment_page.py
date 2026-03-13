@@ -15,6 +15,7 @@ class PaymentPage(BasePage):
     CARD_CSV = (By.CSS_SELECTOR, ".card_csv")
     CARD_NAME = (By.CSS_SELECTOR, ".card_name")
     BUTTON_PAYMENT = (By.XPATH, ".//*[contains(text(), 'Оплатить')]")
+    ACTIVE_BUTTON_PAYMENT = (By.XPATH, ".//button[text()='Оплатить' and not(contains(@class, 'disable'))]")
     SECURE_NUMBER = (By.CSS_SELECTOR, ".threeds_number")
     SUCCESS_PAYMENT = (By.XPATH, ".//*[contains(text(), 'Покупка прошла успешно')]")
     BUTTON_RETURN_TO_THE_STORE = (By.CSS_SELECTOR, ".payment_status_back")
@@ -22,6 +23,7 @@ class PaymentPage(BasePage):
     PAGE_LOGO = (By.CLASS_NAME, "payment_header_content_logo")
     PAYMENT_PAGE_CONTENT = (By.CSS_SELECTOR, ".payment_page_content")
     VALIDATION_NUMBER_CARD = (By.XPATH, ".//*[contains(text(), 'Неверный номер карты')]")
+    ERROR_PLACEHOLDERS = (By.XPATH, ".//*[contains(@class,'input_error')]")
 
     def __init__(self, driver):
         super().__init__(driver)
@@ -58,7 +60,8 @@ class PaymentPage(BasePage):
         self.type(self.CARD_CSV, card_csv)
         self.type(self.CARD_NAME, card_holder)
         self.click(self.PAYMENT_PAGE_CONTENT)
-        time.sleep(0.5)
+        self.wait_invisible_elements(self.ERROR_PLACEHOLDERS)
+        self.find_visible_element(self.ACTIVE_BUTTON_PAYMENT)
 
     def take_payment_screenshot(self, screenshot_test, name):
         screenshot_test(self.driver, name=name, element=self.PAYMENT_PAGE_CONTENT)

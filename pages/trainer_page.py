@@ -22,6 +22,8 @@ class TrainerPage(BasePage):
     THREE_DEFENDS = (By.ID, "three_defends")
     LABEL_PREMIUM = (By.XPATH, ".//*[contains(text(), 'Premium')]")
     CARD_TRAINER = (By.CLASS_NAME, "single_page_body_content_inner_top_list_attr")
+    TRAINER_ID_IN_CARD_TRAINER = (By.XPATH, ".//*[contains(@class, 'attr_id_trainer')]//*[@class='copy_number_id']")
+    TRAINER_TOWN_IN_CARD_TRAINER = (By.XPATH, "//*[contains(@class, 'attr_city_trainer')]/div")
     CARD_TRAINER_POKEBOLS_NUM = (By.XPATH,
                                  ".//div[@class='single_page_body_content_inner_top_list_attr_one']/span[contains(@class, 'one_text')]")
     CARD_TRAINER_POKEBOLS_IMG = (By.XPATH,

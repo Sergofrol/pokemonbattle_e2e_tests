@@ -21,8 +21,11 @@ class LoginPage(BasePage):
 
     def login(self):
         self.should_be_loaded_login()
+        self.find_visible_element(self.LOGIN_INPUT)
         self.type(self.LOGIN_INPUT, os.getenv('LOGIN'))
+        self.find_visible_element(self.PASSWORD_INPUT)
         self.type(self.PASSWORD_INPUT, os.getenv('PASSWORD'))
+        self.find_clickable_element(self.LOGIN_BUTTON)
         self.click(self.LOGIN_BUTTON)
 
     def should_be_loaded_login(self):

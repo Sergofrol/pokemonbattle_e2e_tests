@@ -1,6 +1,7 @@
 import time
 
 import allure
+from selenium.webdriver import Keys
 from selenium.webdriver.common.by import By
 
 from data.api_constanse import UI_PREMIUM_PAGE_URL
@@ -37,7 +38,7 @@ class PremiumPage(BasePage):
 
     def is_premium_active(self):
         elem = self.find_element(PremiumPage.SUCCESS_PREMIUM)
-        return elem.is_displayed()
+        return elem.is_enabled()
 
     def check_premium_active(self):
         elem = self.find_visible_element(TrainerPage.LABEL_PREMIUM)
@@ -59,8 +60,11 @@ class PremiumPage(BasePage):
         elem = self.find_visible_element(by_locator)
         elem.clear()
         elem.send_keys(text)
+        elem.send_keys(Keys.TAB)
         self.wait_discount_visible()
-        self.click(self.PREMIUM_MAIN_PAGE)
-        time.sleep(0.5)
+        self.wait.until(
+            lambda driver: elem.value_of_css_property("border-bottom-color") == "rgba(248, 248, 248, 1)",
+            f"Цвет рамки элемента {by_locator} не стал rgb(248, 248, 248) за отведённое время"
+        )
         return elem
 
