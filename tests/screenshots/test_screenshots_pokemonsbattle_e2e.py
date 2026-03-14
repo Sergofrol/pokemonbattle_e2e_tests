@@ -12,7 +12,6 @@ from pages.trainer_page import TrainerPage
 @allure.suite("Скриншотные тесты 'Pokemonbattle'")
 class TestScreenshotsPokemonbattle:
 
-    @pytest.mark.skip
     @allure.title("Скриншот карточки тренера")
     def test_screenshot_card_trainer(self, authorized_user, screenshot_test):
         pokemons_page = PokemonsPage(authorized_user)

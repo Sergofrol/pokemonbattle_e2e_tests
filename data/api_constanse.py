@@ -1,4 +1,5 @@
 TRAINER_ID = "50976"
+CITY = "Москва"
 
 BASE_URL = "https://api.pokemonbattle.ru/v2"
 ENDPOINT_TRAINERS = f"{BASE_URL}/trainers"

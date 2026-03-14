@@ -41,17 +41,19 @@ pokemonbattle_e2e_tests/
 ├── data/
     ├── api_constanse.py                  # Данные для API, UI
     └── card_data.py                      # Данные тестовой карты
-    
+├── helpers                               # Хелперы
 ├── fixtures/                             # Фикстуры
 ├── pages/
 │   ├── base_page.py                      # Базовый класс для страниц
     ├── login_page.py                     # Page Object для страницы логина
     ├── payment_page.py                   # Page Object для страницы платежа
-│   ├── premium_page.py                   # Page Object для страницы премиума
+    ├── pokemons_page.py                  # Page Object для страницы покемонов
+    ├── premium_page.py                   # Page Object для страницы премиума
     └── trainer_page.py                   # Page Object для страницы тренера
 ├── tests/
-│   └── e2e/
-│       └── test_pokemonbattle_e2e.py     # E2E тесты
+    └── e2e/
+      └── test_pokemonbattle_e2e.py       # E2E тесты
+    └── screeshots                        # Скриншот тесты
 ├── conftest.py                           # Данные pytest
 ├── requirements.txt                      # Зависимости
 └── README.md                             # Документация
