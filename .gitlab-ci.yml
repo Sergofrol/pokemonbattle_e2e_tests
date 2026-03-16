@@ -34,20 +34,6 @@ pylint:
   script:
     - echo "Запуск pylint"
     - pylint .
-    - pylint . > pylint-reports/pylint_report.txt
-  artifacts:
-    when: always
-    paths:
-      - pylint-reports/
-
-ruff:
-  stage: linters
-  image: python:3.12
-  before_script:
-    - pip install ruff
-  script:
-    - echo "Запуск ruff"
-    - ruff check .
 
 tests:
   stage: tests
@@ -56,58 +42,26 @@ tests:
     - when: always
 
   before_script:
-    - echo "Установка системных зависимостей для Chrome"
+    - echo "Установка пакетов"
     - apt-get update -y
-    - apt-get install -y --no-install-recommends
-        wget gnupg unzip curl
-        fonts-liberation libasound2 libatk-bridge2.0-0 libatk1.0-0
-        libcairo2 libcups2 libdbus-1-3 libexpat1 libfontconfig1 libgbm1
-        libglib2.0-0 libgtk-3-0 libnspr4 libnss3 libpango-1.0-0
-        libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6
-        libxfixes3 libxkbcommon0 libxrandr2 xdg-utils
-        default-jre-headless nodejs npm
-
-    - echo "Установка Google Chrome"
-    # Современный способ добавления ключа (без устаревшего apt-key)
-    - mkdir -p /usr/share/keyrings
-    - curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome.gpg
-    - echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main" | tee /etc/apt/sources.list.d/google-chrome.list
-    - apt-get update -y
-    - apt-get install -y --no-install-recommends google-chrome-stable
-
-    - echo "Установка ChromeDriver, точно соответствующего версии Chrome"
-    - CHROME_VERSION=$(google-chrome --version | awk '{print $3}')
-    - wget -O /tmp/chromedriver.zip https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chromedriver-linux64.zip
-    - unzip /tmp/chromedriver.zip -d /usr/local/bin/
-    - rm /tmp/chromedriver.zip
-    - mv /usr/local/bin/chromedriver-linux64/chromedriver /usr/local/bin/chromedriver
-    - chmod +x /usr/local/bin/chromedriver
-
-    - echo "Установка Allure"
+    - apt-get install -y --no-install-recommends default-jre-headless nodejs npm chromium
     - npm install -g allure --unsafe-perm=true
 
-    - echo "Установка зависимостей Python"
+    - echo "Установка зависимостей"
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - pip install pillow
-
-    - echo "Проверка установки"
-    - google-chrome --version
-    - chromedriver --version
-    - python --version
 
   script:
     - |
       set +e
       echo "Запуск тестов"
-      # Запускаем с флагом --capture=no для вывода логов в консоль
-      pytest -m "ui" -v --capture=no --alluredir=allure-results
+      pytest
 
       status=$?
       echo "Pytest exit code $status"
 
-      echo "Генерация отчёта Allure"
-      allure generate allure-results --clean -o allure-report || echo "Allure generation skipped"
+      echo "Генерация отчёта"
+      allure awesome allure-results --single-file --output allure-report
 
       exit $status
 
@@ -117,6 +71,15 @@ tests:
       - allure-results
       - allure-report
     expire_in: 7 days
+
+ruff:
+  stage: linters
+  image: python:3.12
+  before_script:
+    - pip install ruff
+  script:
+    - echo "Запуск ruff"
+    - ruff check .
 
 final_job:
   stage: final

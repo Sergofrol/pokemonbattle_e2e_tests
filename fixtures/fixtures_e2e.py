@@ -9,15 +9,14 @@ from pathlib import Path
 import allure
 import requests
 from PIL import Image, ImageChops
-
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
 from dotenv import load_dotenv
 
 from data.api_constanse import ENDPOINT_ME, ENDPOINT_CANCEL_PREMIUM, ENDPOINT_PAYMENTS
 from data.card_data import VALID_CARD_PARAMS
 from helpers.api_helpers import ApiSession
 from pages.login_page import LoginPage
-from selenium.webdriver.chrome.options import Options
-from selenium import webdriver
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -28,32 +27,9 @@ def load_env():
 @pytest.fixture()
 def driver():
     opts = Options()
-
-    # Обязательно для CI/CD
-    opts.headless = True  # или используйте opts.add_argument("--headless")
-
-    # КРИТИЧЕСКИ ВАЖНЫЕ АРГУМЕНТЫ ДЛЯ DOCKER
-    opts.add_argument("--no-sandbox")
-    opts.add_argument("--disable-dev-shm-usage")
-    opts.add_argument("--disable-gpu")
-    opts.add_argument("--window-size=1920,1080")
-
-    # Аргументы для стабильности
-    opts.add_argument("--disable-blink-features=AutomationControlled")
-    opts.add_argument("--ignore-certificate-errors")
-    opts.add_argument("--disable-extensions")
-
-    # Раскомментируйте для детального лога (поможет в отладке)
-    # opts.add_argument("--verbose")
-    # opts.add_argument("--log-path=/tmp/chromedriver.log")
-
-    # Убедитесь, что selenium может найти ChromeDriver
-    # (он должен быть в PATH, как мы установим в CI/CD)
+    opts.headless = True
     driver = webdriver.Chrome(options=opts)
-
-    # В headless-режиме используем set_window_size вместо maximize_window
-    driver.set_window_size(1920, 1080)
-
+    driver.maximize_window()
     yield driver
     driver.quit()
 
