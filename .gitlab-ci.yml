@@ -62,6 +62,7 @@ tests:
     - apt-get update -y
     - apt-get install -y --no-install-recommends default-jre-headless nodejs npm chromium
     - npm install -g allure --unsafe-perm=true
+    - pip install pillow
 
     - echo "Установка зависимостей"
     - pip install --upgrade pip
