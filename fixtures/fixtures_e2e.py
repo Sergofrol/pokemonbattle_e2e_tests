@@ -27,7 +27,7 @@ def load_env():
 @pytest.fixture()
 def driver():
     opts = Options()
-    opts.headless = False
+    opts.headless = True
     driver = webdriver.Chrome(options=opts)
     driver.maximize_window()
     yield driver
