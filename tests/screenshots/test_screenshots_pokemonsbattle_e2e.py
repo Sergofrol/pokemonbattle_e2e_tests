@@ -9,7 +9,6 @@ from pages.premium_page import PremiumPage
 from pages.trainer_page import TrainerPage
 
 
-
 # --update-snapshots
 @allure.suite("Скриншотные тесты 'Pokemonbattle'")
 class TestScreenshotsPokemonbattle:

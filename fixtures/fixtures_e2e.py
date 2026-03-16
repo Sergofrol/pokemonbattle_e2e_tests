@@ -9,8 +9,7 @@ from pathlib import Path
 import allure
 import requests
 from PIL import Image, ImageChops
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
+
 from dotenv import load_dotenv
 
 from data.api_constanse import ENDPOINT_ME, ENDPOINT_CANCEL_PREMIUM, ENDPOINT_PAYMENTS
