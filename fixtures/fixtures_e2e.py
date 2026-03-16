@@ -52,7 +52,7 @@ def driver():
     driver = None
 
     try:
-        print(f"\nСоздание Chrome драйвера...")
+        print("Создание Chrome драйвера...")
         print(f"Лог будет сохранен в: {log_file.name}")
 
         driver = webdriver.Chrome(service=service, options=opts)
