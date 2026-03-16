@@ -26,11 +26,42 @@ def load_env():
 
 @pytest.fixture()
 def driver():
+    from selenium.webdriver.chrome.options import Options
+    from selenium import webdriver
+
     opts = Options()
+
+    # Режим headless для CI/CD
     opts.headless = True
+
+    # Критически важные аргументы для работы в Docker контейнере
+    opts.add_argument("--no-sandbox")  # Отключает песочницу (обязательно для CI/CD)
+    opts.add_argument("--disable-dev-shm-usage")  # Использует /tmp вместо /dev/shm
+    opts.add_argument("--disable-gpu")  # Отключает GPU (проблемы в headless режиме)
+    opts.add_argument("--window-size=1920,1080")  # Фиксированный размер окна
+
+    # Дополнительные полезные аргументы для стабильности
+    opts.add_argument("--disable-blink-features=AutomationControlled")  # Убирает флаги автоматизации
+    opts.add_argument("--disable-extensions")  # Отключает расширения
+    opts.add_argument("--dns-prefetch-disable")  # Отключает предварительную загрузку DNS
+    opts.add_argument("--disable-web-security")  # Отключает безопасность (если нужно)
+    opts.add_argument("--ignore-certificate-errors")  # Игнорирует ошибки сертификатов
+
+    # Для отладки (раскомментируйте если нужно)
+    # opts.add_argument("--verbose")
+    # opts.add_argument("--log-path=./chromedriver.log")
+
+    # Альтернативный способ указать headless режим
+    # opts.add_argument("--headless")
+
     driver = webdriver.Chrome(options=opts)
-    driver.maximize_window()
+
+    # В headless режиме maximize_window может не работать,
+    # поэтому используем set_window_size
+    driver.set_window_size(1920, 1080)
+
     yield driver
+
     driver.quit()
 
 

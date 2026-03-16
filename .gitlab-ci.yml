@@ -53,53 +53,60 @@ ruff:
 
 tests:
   stage: tests
-  image: selenium/standalone-chrome:latest
+  image: python:3.12
   rules:
     - when: always
 
   before_script:
-    - echo "Проверка установленных компонентов"
-    # В этом образе уже есть Chrome, ChromeDriver, Java и Node.js
-    # Проверяем версии
-    - google-chrome --version
-    - chromedriver --version
-    - java -version || echo "Java not found"
-    - node --version || echo "Node not found"
-    - npm --version || echo "NPM not found"
+    - echo "Установка системных зависимостей для Chrome"
+    - apt-get update -y
+    - apt-get install -y --no-install-recommends
+        wget gnupg unzip
+        fonts-liberation libasound2 libatk-bridge2.0-0 libatk1.0-0 libc6
+        libcairo2 libcups2 libdbus-1-3 libexpat1 libfontconfig1 libgbm1
+        libglib2.0-0 libgtk-3-0 libnspr4 libnss3 libpango-1.0-0
+        libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6
+        libxfixes3 libxkbcommon0 libxrandr2 xdg-utils
+        default-jre-headless nodejs npm
 
-    # Устанавливаем Python и pip (их нет в образе по умолчанию)
-    - sudo apt-get update -y
-    - sudo apt-get install -y --no-install-recommends python3 python3-pip python3-venv
-    - python3 --version
-    - pip3 --version
+    - echo "Установка Google Chrome (стабильная версия)"
+    - wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key add -
+    - echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google.list
+    - apt-get update -y
+    - apt-get install -y --no-install-recommends google-chrome-stable
 
-    # Устанавливаем Allure (опционально)
-    - sudo npm install -g allure --unsafe-perm=true || echo "Allure installation failed"
+    - echo "Установка ChromeDriver, соответствующего версии Chrome"
+    - CHROME_VERSION=$(google-chrome --version | awk '{print $3}')
+    - wget -O /tmp/chromedriver.zip https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chromedriver-linux64.zip
+    - unzip /tmp/chromedriver.zip -d /usr/local/bin/
+    - rm /tmp/chromedriver.zip
+    - mv /usr/local/bin/chromedriver-linux64/chromedriver /usr/local/bin/chromedriver
+    - chmod +x /usr/local/bin/chromedriver
 
-    # Устанавливаем pillow для тестов
-    - pip3 install pillow
+    - echo "Установка Allure"
+    - npm install -g allure --unsafe-perm=true
 
     - echo "Установка зависимостей Python"
-    - pip3 install --upgrade pip
-    - pip3 install -r requirements.txt
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+    - pip install pillow
+
+    - echo "Проверка установки"
+    - google-chrome --version
+    - chromedriver --version
+    - python --version
 
   script:
     - |
       set +e
       echo "Запуск тестов"
-      # Используем python3 вместо python
-      python3 -m pytest -m "ui" -v
+      pytest -m "ui" -v --alluredir=allure-results
 
       status=$?
       echo "Pytest exit code $status"
 
-      echo "Генерация отчёта"
-      # Проверяем, установлен ли allure
-      if command -v allure &> /dev/null; then
-        allure awesome allure-results --single-file --output allure-report
-      else
-        echo "Allure not installed, skipping report generation"
-      fi
+      echo "Генерация отчёта Allure"
+      allure generate allure-results --clean -o allure-report || echo "Allure generation failed"
 
       exit $status
 
