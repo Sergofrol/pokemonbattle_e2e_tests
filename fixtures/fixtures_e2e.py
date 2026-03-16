@@ -27,9 +27,19 @@ def load_env():
 @pytest.fixture()
 def driver():
     opts = Options()
+
+    # ВКЛЮЧАЕМ headless режим - ЭТО ПРАВИЛЬНО!
     opts.headless = True
+
+    # Критические аргументы для Docker
+    opts.add_argument("--no-sandbox")
+    opts.add_argument("--disable-dev-shm-usage")
+    opts.add_argument("--disable-gpu")
+    opts.add_argument("--window-size=1920,1080")
+
     driver = webdriver.Chrome(options=opts)
-    driver.maximize_window()
+    driver.set_window_size(1920, 1080)  # ВАЖНО: вместо maximize_window
+
     yield driver
     driver.quit()
 
