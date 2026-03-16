@@ -8,6 +8,7 @@ from pages.pokemons_page import PokemonsPage
 from pages.premium_page import PremiumPage
 from pages.trainer_page import TrainerPage
 
+
 # --update-snapshots
 @allure.suite("Скриншотные тесты 'Pokemonbattle'")
 class TestScreenshotsPokemonbattle:
@@ -58,7 +59,6 @@ class TestScreenshotsPokemonbattle:
         premium_page = PremiumPage(authorized_user)
         premium_page.go_to_payment()
 
-
         payment_page = PaymentPage(authorized_user)
 
         payment_page.fill_form(form_data)
@@ -74,7 +74,6 @@ class TestScreenshotsPokemonbattle:
 
         premium_page = PremiumPage(authorized_user)
         premium_page.go_to_payment()
-
 
         payment_page = PaymentPage(authorized_user)
 

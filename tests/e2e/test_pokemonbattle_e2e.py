@@ -49,7 +49,6 @@ class TestE2EPokemons:
         assert context[1].text == "Первая победа"
         assert sorted([context[0].text, context[1].text]) == sorted(["Начало большого пути", "Первая победа"])
 
-
     @allure.title("Покупка премиума")
     def test_buy_premium(self, driver, authorized_user, prepare_not_active_premium):
         premium_page = PremiumPage(authorized_user)
@@ -57,7 +56,8 @@ class TestE2EPokemons:
         with allure.step("Переход на страницу ввода данных карты"):
             assert driver.current_url == UI_PAYMENT_URL
         payment_page = PaymentPage(premium_page.driver)
-        payment_page.enter_card_details(card_number=VALUE_CARD_NUMBER, card_date=VALUE_CARD_DATE, card_csv=VALUE_CARD_CSV,
+        payment_page.enter_card_details(card_number=VALUE_CARD_NUMBER, card_date=VALUE_CARD_DATE,
+                                        card_csv=VALUE_CARD_CSV,
                                         card_holder=VALUE_CARD_NAME)
         with allure.step("Переход на страницу подтверждения оплаты"):
             assert driver.current_url == UI_PAYMENT_CONFIRMATION_URL
@@ -66,10 +66,9 @@ class TestE2EPokemons:
             payment_page.get_payment_result()
         payment_page.go_back()
         with allure.step("Премимум подключен"):
-           assert premium_page.is_premium_active()
+            assert premium_page.is_premium_active()
         with allure.step("Отображается значок премиума"):
             assert premium_page.check_premium_active()
-
 
     @allure.title("Отмена премиума")
     def test_cancel_premium(self, driver, authorized_user, prepare_active_premium):

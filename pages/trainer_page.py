@@ -25,22 +25,18 @@ class TrainerPage(BasePage):
     TRAINER_ID_IN_CARD_TRAINER = (By.XPATH, f"//div[@class='copy_number_id' and text()={TRAINER_ID}]")
     TRAINER_TOWN_IN_CARD_TRAINER = (By.XPATH, f"//*[contains(@class, 'attr_city_trainer')]/div[text()='{CITY}']")
     CARD_TRAINER_POKEBOLS_NUM = (By.XPATH,
-                                 ".//div[@class='single_page_body_content_inner_top_list_attr_one']/span[contains(@class, 'one_text')]")
+    ".//div[@class='single_page_body_content_inner_top_list_attr_one']/span[contains(@class, 'one_text')]")
     CARD_TRAINER_POKEBOLS_IMG = (By.XPATH,
-                                 ".//div[@class='single_page_body_content_inner_top_list_attr_one']//ul[contains(@class, 'one_slide')]")
+    ".//div[@class='single_page_body_content_inner_top_list_attr_one']//ul[contains(@class, 'one_slide')]")
 
     CARD_TRAINER_LEVEL_NUM = (By.XPATH,
-                              ".//div[@class='single_page_body_content_inner_top_list_attr_one last_child']/span[contains(@class, 'one_text')]")
+    ".//div[@class='single_page_body_content_inner_top_list_attr_one last_child']/span[contains(@class, 'one_text')]")
     CARD_TRAINER_LEVEL_IMG = (By.XPATH,
-                              ".//div[@class='single_page_body_content_inner_top_list_attr_one last_child']//ul[contains(@class, 'one_slide')]")
+    ".//div[@class='single_page_body_content_inner_top_list_attr_one last_child']//ul[contains(@class, 'one_slide')]")
 
     AVATAR = (By.CLASS_NAME, "single_page_body_avatar_img")
     POP_UP_BEGINNER = (By.ID, "achievements-popup-content")
     POP_UP_BEGINNER_CONTEXT = (By.XPATH, "//*[contains(@class, 'achievements_popup_content_')]")
-
-
-
-
 
     def __init__(self, driver):
         super().__init__(driver)

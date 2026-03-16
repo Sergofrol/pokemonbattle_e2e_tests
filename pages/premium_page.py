@@ -1,11 +1,8 @@
-import time
-
 import allure
 from selenium.webdriver import Keys
 from selenium.webdriver.common.by import By
 
 from data.api_constanse import UI_PREMIUM_PAGE_URL
-from fixtures.fixtures_e2e import screenshot_test, driver
 from pages.base_page import BasePage
 from pages.trainer_page import TrainerPage
 
@@ -67,4 +64,3 @@ class PremiumPage(BasePage):
             f"Цвет рамки элемента {by_locator} не стал rgb(248, 248, 248) за отведённое время"
         )
         return elem
-

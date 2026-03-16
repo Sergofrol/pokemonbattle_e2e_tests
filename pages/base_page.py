@@ -45,7 +45,7 @@ class BasePage:
 
     def find_clickable_element(self, by_locator: tuple[str, str], element_name="Элемент"):
         return self.wait.until(EC.element_to_be_clickable(by_locator),
-                                         f"{element_name} по локатору {by_locator} не является кликабельным!")
+                               f"{element_name} по локатору {by_locator} не является кликабельным!")
 
     def click(self, by_locator: tuple[str, str]):
         self.find_visible_element(by_locator)

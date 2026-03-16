@@ -20,6 +20,7 @@ from pages.login_page import LoginPage
 def load_env():
     load_dotenv()
 
+
 @pytest.fixture()
 def driver():
     opts = Options()

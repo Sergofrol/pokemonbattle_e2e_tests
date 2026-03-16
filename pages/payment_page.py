@@ -1,5 +1,3 @@
-import time
-
 from selenium.webdriver.common.by import By
 
 from data.api_constanse import UI_PAYMENT_URL
