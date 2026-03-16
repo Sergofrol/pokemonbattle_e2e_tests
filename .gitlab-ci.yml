@@ -91,6 +91,33 @@ tests:
     - playwright --version
     - allure --version
 
+  script:
+    - |
+      set +e
+      echo "Запуск тестов"
+      
+      # Можно запускать конкретные директории
+      # pytest tests/e2e/ -v --alluredir=allure-results  # Selenium тесты
+      # pytest tests/screenshots/ -v --alluredir=allure-results  # Playwright тесты
+      
+      # Или все тесты сразу
+      pytest -v --alluredir=allure-results
+
+      status=$?
+      echo "Pytest exit code $status"
+
+      echo "Генерация отчёта Allure"
+      allure generate allure-results --clean -o allure-report
+
+      exit $status
+
+  artifacts:
+    when: always
+    paths:
+      - allure-results
+      - allure-report
+    expire_in: 7 days
+
 ruff:
   stage: linters
   image: python:3.12
