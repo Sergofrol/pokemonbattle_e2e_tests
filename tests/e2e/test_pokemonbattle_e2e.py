@@ -4,6 +4,7 @@ import pytest
 from data.api_constanse import UI_PREMIUM_PAGE_URL, UI_PAYMENT_URL, UI_PAYMENT_CONFIRMATION_URL
 from data.card_data import VALUE_CARD_NUMBER, VALUE_CARD_DATE, VALUE_CARD_CSV, VALUE_CARD_NAME, VALUE_SECURE_CODE
 
+
 from pages.payment_page import PaymentPage
 from pages.pokemons_page import PokemonsPage
 from pages.premium_page import PremiumPage
