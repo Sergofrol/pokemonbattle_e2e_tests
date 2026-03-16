@@ -42,41 +42,27 @@ tests:
     - when: always
 
   before_script:
-    - echo "Установка системных зависимостей"
+    - echo "Установка пакетов"
     - apt-get update -y
-    - apt-get install -y --no-install-recommends wget gnupg unzip curl fonts-liberation libasound2 libatk-bridge2.0-0 libatk1.0-0 libcairo2 libcups2 libdbus-1-3 libexpat1 libfontconfig1 libgbm1 libglib2.0-0 libgtk-3-0 libnspr4 libnss3 libpango-1.0-0 libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 libxkbcommon0 libxrandr2 xdg-utils default-jre-headless nodejs npm libxshmfence1 libxrender1 libxxf86vm1
-    - echo "Установка Google Chrome"
-    - mkdir -p /usr/share/keyrings
-    - curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome.gpg
-    - echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main" | tee /etc/apt/sources.list.d/google-chrome.list
-    - apt-get update -y
-    - apt-get install -y --no-install-recommends google-chrome-stable
-    - echo "Установка ChromeDriver"
-    - CHROME_VERSION=$(google-chrome --version | awk '{print $3}')
-    - echo "Версия Chrome: ${CHROME_VERSION}"
-    - wget -O /tmp/chromedriver.zip https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chromedriver-linux64.zip
-    - unzip /tmp/chromedriver.zip -d /usr/local/bin/
-    - rm /tmp/chromedriver.zip
-    - mv /usr/local/bin/chromedriver-linux64/chromedriver /usr/local/bin/chromedriver
-    - chmod +x /usr/local/bin/chromedriver
-    - echo "Проверка установки"
-    - google-chrome --version
-    - chromedriver --version
-    - ldd $(which google-chrome) | grep "not found" || echo "Все библиотеки найдены"
-    - google-chrome --headless --disable-gpu --dump-dom --no-sandbox about:blank || echo "Chrome не запускается"
-    - echo "Установка зависимостей Python"
+    - apt-get install -y --no-install-recommends default-jre-headless nodejs npm chromium
+    - npm install -g allure --unsafe-perm=true
+
+    - echo "Установка зависимостей"
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - npm install -g allure --unsafe-perm=true
 
   script:
     - |
       set +e
       echo "Запуск тестов"
-      pytest tests/e2e/ -v --alluredir=allure-results
+      pytest -m "ui"
+
       status=$?
-      echo "Генерация отчёта Allure"
-      allure generate allure-results --clean -o allure-report
+      echo "Pytest exit code $status"
+
+      echo "Генерация отчёта"
+      allure awesome allure-results --single-file --output allure-report
+
       exit $status
 
   artifacts:
