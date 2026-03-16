@@ -1,4 +1,5 @@
 import allure
+import pytest
 
 from data.api_constanse import UI_PREMIUM_PAGE_URL, UI_PAYMENT_URL, UI_PAYMENT_CONFIRMATION_URL
 from data.card_data import VALUE_CARD_NUMBER, VALUE_CARD_DATE, VALUE_CARD_CSV, VALUE_CARD_NAME, VALUE_SECURE_CODE
@@ -11,7 +12,7 @@ from pages.trainer_page import TrainerPage
 
 class TestE2EPokemons:
 
-
+    @pytest.mark.ui
     @allure.title("Переход на страницу тренера")
     def test_page_trainers(self, driver, authorized_user):
         pokemonbattle_page = PokemonsPage(driver)
@@ -24,7 +25,7 @@ class TestE2EPokemons:
             trainer_page.should_be_loaded(TrainerPage.MENU_PREMIUM)
             assert trainer_page.find_visible_element(TrainerPage.MENU_PREMIUM)
 
-
+    @pytest.mark.ui
     @allure.title("Переход на страницу покупки премиума")
     def test_page_premium(self, driver, authorized_user):
         trainer_page = TrainerPage(authorized_user)
@@ -33,7 +34,7 @@ class TestE2EPokemons:
         with allure.step("Переход на страницу премиума"):
             assert driver.current_url == UI_PREMIUM_PAGE_URL
 
-
+    @pytest.mark.ui
     @allure.title("Проверка активной ачивки «Начало большого пути»")
     def test_achievements_beginner(self, driver, authorized_user):
         trainer_page = TrainerPage(authorized_user)
