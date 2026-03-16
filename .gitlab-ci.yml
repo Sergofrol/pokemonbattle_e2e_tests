@@ -38,8 +38,6 @@ pylint:
 tests:
   stage: tests
   image: python:3.12
-  variables:
-    HEADLESS: "true"  # Явно указываем headless режим
   rules:
     - when: always
 
@@ -57,7 +55,7 @@ tests:
     - |
       set +e
       echo "Запуск тестов"
-      pytest -m "ui"
+      pytest
 
       status=$?
       echo "Pytest exit code $status"

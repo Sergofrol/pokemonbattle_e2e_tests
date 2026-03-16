@@ -1,7 +1,6 @@
 import sys
 import os
 import io
-# import tempfile
 
 import pytest
 
@@ -11,9 +10,8 @@ from pathlib import Path
 import allure
 import requests
 from PIL import Image, ImageChops
-from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
-# from selenium.webdriver.chrome.service import Service
+from selenium.webdriver import Chrome
 from dotenv import load_dotenv
 
 from data.api_constanse import ENDPOINT_ME, ENDPOINT_CANCEL_PREMIUM, ENDPOINT_PAYMENTS
@@ -29,26 +27,13 @@ def load_env():
 
 @pytest.fixture()
 def driver():
-    opts = Options()
-
-    # Читаем переменную окружения (по умолчанию True в CI, False локально)
-    headless_mode = os.getenv('HEADLESS', 'true').lower() == 'true'
-
-    if headless_mode:
-        opts.headless = True
-        print("🔍 Запуск в HEADLESS режиме")
-    else:
-        print("🖥️ Запуск с отображением браузера")
-
-    # Общие аргументы
-    opts.add_argument("--no-sandbox")
-    opts.add_argument("--disable-dev-shm-usage")
-    opts.add_argument("--disable-gpu")
-    opts.add_argument("--window-size=1920,1080")
-
-    driver = webdriver.Chrome(options=opts)
-    driver.set_window_size(1920, 1080)
-
+    options = Options()
+    options.add_argument('--headless')  # Запуск в фоновом режиме
+    options.add_argument('--no-sandbox')
+    options.add_argument('--disable-dev-shm-usage')
+    options.add_argument('--disable-gpu')  # Опционально, для Windows
+    options.add_argument('--window-size=1920,1080')
+    driver = Chrome(options=options)
     yield driver
     driver.quit()
 
