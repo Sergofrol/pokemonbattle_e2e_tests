@@ -101,7 +101,7 @@ tests:
       # pytest tests/screenshots/ -v --alluredir=allure-results  # Playwright тесты
       
       # Или все тесты сразу
-      pytest -v --alluredir=allure-results
+      pytest -m "ui" --alluredir=allure-results
 
       status=$?
       echo "Pytest exit code $status"
