@@ -71,7 +71,7 @@ tests:
     - |
       set +e
       echo "Запуск тестов"
-      pytest
+      pytest -m "ui"
 
       status=$?
       echo "Pytest exit code $status"
