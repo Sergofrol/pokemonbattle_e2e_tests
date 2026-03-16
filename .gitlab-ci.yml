@@ -30,10 +30,11 @@ pylint:
     - python --version
     - pip install --upgrade pip
     - pip install pylint
+    - mkdir -p pylint-reports
 
   script:
     - echo "Запуск pylint"
-    - pylint .
+    - pylint . > pylint-reports/pylint_report.txt
 
 tests:
   stage: tests
