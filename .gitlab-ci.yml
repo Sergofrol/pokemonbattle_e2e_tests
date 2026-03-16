@@ -42,27 +42,70 @@ tests:
     - when: always
 
   before_script:
-    - echo "Установка пакетов"
+    - echo "Установка системных зависимостей"
     - apt-get update -y
-    - apt-get install -y --no-install-recommends default-jre-headless nodejs npm chromium
+
+    # Устанавливаем все необходимые зависимости для Chrome
+    - apt-get install -y --no-install-recommends
+        wget gnupg unzip curl
+        fonts-liberation libasound2 libatk-bridge2.0-0 libatk1.0-0
+        libcairo2 libcups2 libdbus-1-3 libexpat1 libfontconfig1 libgbm1
+        libglib2.0-0 libgtk-3-0 libnspr4 libnss3 libpango-1.0-0
+        libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6
+        libxfixes3 libxkbcommon0 libxrandr2 xdg-utils
+        default-jre-headless nodejs npm
+
+    # УСТАНАВЛИВАЕМ GOOGLE CHROME ДЛЯ SELENIUM
+    - echo "Установка Google Chrome"
+    - wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | apt-key add -
+    - echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google-chrome.list
+    - apt-get update -y
+    - apt-get install -y --no-install-recommends google-chrome-stable
+
+    # УСТАНАВЛИВАЕМ CHROMEDRIVER (для Selenium)
+    - echo "Установка ChromeDriver"
+    - CHROME_VERSION=$(google-chrome --version | awk '{print $3}')
+    - wget -O /tmp/chromedriver.zip https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chromedriver-linux64.zip
+    - unzip /tmp/chromedriver.zip -d /usr/local/bin/
+    - rm /tmp/chromedriver.zip
+    - mv /usr/local/bin/chromedriver-linux64/chromedriver /usr/local/bin/chromedriver
+    - chmod +x /usr/local/bin/chromedriver
+
+    # УСТАНАВЛИВАЕМ ALLURE
     - npm install -g allure --unsafe-perm=true
 
-    - echo "Установка зависимостей"
+    - echo "Установка Python зависимостей"
     - pip install --upgrade pip
     - pip install -r requirements.txt
+
+    # УСТАНАВЛИВАЕМ PLAYWRIGHT И ЕГО БРАУЗЕРЫ
+    - echo "Установка Playwright браузеров"
     - playwright install --with-deps chromium
+
+    # ПРОВЕРКА УСТАНОВКИ
+    - echo "Проверка установленных компонентов:"
+    - google-chrome --version || echo "Chrome не установлен"
+    - chromedriver --version || echo "ChromeDriver не установлен"
+    - playwright --version || echo "Playwright не установлен"
+    - allure --version || echo "Allure не установлен"
 
   script:
     - |
       set +e
       echo "Запуск тестов"
-      pytest
+      
+      # Можно запускать конкретные директории
+      # pytest tests/e2e/ -v --alluredir=allure-results  # Selenium тесты
+      # pytest tests/screenshots/ -v --alluredir=allure-results  # Playwright тесты
+      
+      # Или все тесты сразу
+      pytest -v --alluredir=allure-results
 
       status=$?
       echo "Pytest exit code $status"
 
-      echo "Генерация отчёта"
-      allure awesome allure-results --single-file --output allure-report
+      echo "Генерация отчёта Allure"
+      allure generate allure-results --clean -o allure-report
 
       exit $status
 
@@ -86,4 +129,3 @@ final_job:
   stage: final
   script:
     - echo "Пайплайн завершён"
-
