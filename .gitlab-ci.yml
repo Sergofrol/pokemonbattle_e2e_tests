@@ -53,26 +53,35 @@ ruff:
 
 tests:
   stage: tests
-  image: python:3.12
+  # Используем образ с предустановленным Chrome вместо чистого python
+  image: selenium/standalone-chrome:latest
   rules:
     - when: always
 
   before_script:
     - echo "Установка пакетов"
+    # В selenium/standalone-chrome уже есть Java, Node.js и Chrome
+    # Обновляем пакеты и устанавливаем дополнительное ПО
     - apt-get update -y
-    - apt-get install -y --no-install-recommends default-jre-headless nodejs npm chromium
+    - apt-get install -y --no-install-recommends python3 python3-pip nodejs npm
     - npm install -g allure --unsafe-perm=true
-    - pip install pillow
+    - pip3 install pillow
 
     - echo "Установка зависимостей"
-    - pip install --upgrade pip
-    - pip install -r requirements.txt
+    - pip3 install --upgrade pip
+    - pip3 install -r requirements.txt
+
+    # Диагностика установленных версий
+    - echo "Проверка версий браузера и драйвера"
+    - google-chrome --version || echo "Chrome not installed"
+    - chromedriver --version || echo "ChromeDriver not installed"
 
   script:
     - |
       set +e
       echo "Запуск тестов"
-      pytest -m "ui"
+      # Запускаем тесты с маркером ui
+      pytest -m "ui" -v
 
       status=$?
       echo "Pytest exit code $status"
