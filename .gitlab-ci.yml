@@ -44,7 +44,6 @@ tests:
   before_script:
     - echo "Установка системных зависимостей"
     - apt-get update -y
-
     # Устанавливаем все возможные зависимости Chrome
     - apt-get install -y --no-install-recommends
         wget gnupg unzip curl
@@ -54,16 +53,13 @@ tests:
         libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6
         libxfixes3 libxkbcommon0 libxrandr2 xdg-utils
         default-jre-headless nodejs npm
-        # ДОБАВЛЯЕМ НЕДОСТАЮЩИЕ БИБЛИОТЕКИ
         libxshmfence1 libxrender1 libxxf86vm1
-
     - echo "Установка Google Chrome"
     - mkdir -p /usr/share/keyrings
     - curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome.gpg
     - echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main" | tee /etc/apt/sources.list.d/google-chrome.list
     - apt-get update -y
     - apt-get install -y --no-install-recommends google-chrome-stable
-
     - echo "Установка ChromeDriver"
     - CHROME_VERSION=$(google-chrome --version | awk '{print $3}')
     - echo "Версия Chrome: ${CHROME_VERSION}"
@@ -72,13 +68,11 @@ tests:
     - rm /tmp/chromedriver.zip
     - mv /usr/local/bin/chromedriver-linux64/chromedriver /usr/local/bin/chromedriver
     - chmod +x /usr/local/bin/chromedriver
-
     - echo "Проверка установки"
     - google-chrome --version
     - chromedriver --version
     - ldd $(which google-chrome) | grep "not found" || echo "Все библиотеки найдены"
     - google-chrome --headless --disable-gpu --dump-dom --no-sandbox about:blank || echo "Chrome не запускается"
-
     - echo "Установка зависимостей Python"
     - pip install --upgrade pip
     - pip install -r requirements.txt
