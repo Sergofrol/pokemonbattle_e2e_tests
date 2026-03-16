@@ -102,3 +102,4 @@ final_job:
   stage: final
   script:
     - echo "Пайплайн завершён"
+
