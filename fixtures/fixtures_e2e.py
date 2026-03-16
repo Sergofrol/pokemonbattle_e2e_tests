@@ -16,6 +16,8 @@ from data.api_constanse import ENDPOINT_ME, ENDPOINT_CANCEL_PREMIUM, ENDPOINT_PA
 from data.card_data import VALID_CARD_PARAMS
 from helpers.api_helpers import ApiSession
 from pages.login_page import LoginPage
+from selenium.webdriver.chrome.options import Options
+from selenium import webdriver
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -25,42 +27,34 @@ def load_env():
 
 @pytest.fixture()
 def driver():
-    from selenium.webdriver.chrome.options import Options
-    from selenium import webdriver
-
     opts = Options()
 
-    # Режим headless для CI/CD
-    opts.headless = True
+    # Обязательно для CI/CD
+    opts.headless = True  # или используйте opts.add_argument("--headless")
 
-    # Критически важные аргументы для работы в Docker контейнере
-    opts.add_argument("--no-sandbox")  # Отключает песочницу (обязательно для CI/CD)
-    opts.add_argument("--disable-dev-shm-usage")  # Использует /tmp вместо /dev/shm
-    opts.add_argument("--disable-gpu")  # Отключает GPU (проблемы в headless режиме)
-    opts.add_argument("--window-size=1920,1080")  # Фиксированный размер окна
+    # КРИТИЧЕСКИ ВАЖНЫЕ АРГУМЕНТЫ ДЛЯ DOCKER
+    opts.add_argument("--no-sandbox")
+    opts.add_argument("--disable-dev-shm-usage")
+    opts.add_argument("--disable-gpu")
+    opts.add_argument("--window-size=1920,1080")
 
-    # Дополнительные полезные аргументы для стабильности
-    opts.add_argument("--disable-blink-features=AutomationControlled")  # Убирает флаги автоматизации
-    opts.add_argument("--disable-extensions")  # Отключает расширения
-    opts.add_argument("--dns-prefetch-disable")  # Отключает предварительную загрузку DNS
-    opts.add_argument("--disable-web-security")  # Отключает безопасность (если нужно)
-    opts.add_argument("--ignore-certificate-errors")  # Игнорирует ошибки сертификатов
+    # Аргументы для стабильности
+    opts.add_argument("--disable-blink-features=AutomationControlled")
+    opts.add_argument("--ignore-certificate-errors")
+    opts.add_argument("--disable-extensions")
 
-    # Для отладки (раскомментируйте если нужно)
+    # Раскомментируйте для детального лога (поможет в отладке)
     # opts.add_argument("--verbose")
-    # opts.add_argument("--log-path=./chromedriver.log")
+    # opts.add_argument("--log-path=/tmp/chromedriver.log")
 
-    # Альтернативный способ указать headless режим
-    # opts.add_argument("--headless")
-
+    # Убедитесь, что selenium может найти ChromeDriver
+    # (он должен быть в PATH, как мы установим в CI/CD)
     driver = webdriver.Chrome(options=opts)
 
-    # В headless режиме maximize_window может не работать,
-    # поэтому используем set_window_size
+    # В headless-режиме используем set_window_size вместо maximize_window
     driver.set_window_size(1920, 1080)
 
     yield driver
-
     driver.quit()
 
 

@@ -49,8 +49,6 @@ ruff:
     - echo "Запуск ruff"
     - ruff check .
 
-
-
 tests:
   stage: tests
   image: python:3.12
@@ -62,25 +60,22 @@ tests:
     - apt-get update -y
     - apt-get install -y --no-install-recommends
         wget gnupg unzip curl
-        fonts-liberation libasound2 libatk-bridge2.0-0 libatk1.0-0 libc6
+        fonts-liberation libasound2 libatk-bridge2.0-0 libatk1.0-0
         libcairo2 libcups2 libdbus-1-3 libexpat1 libfontconfig1 libgbm1
         libglib2.0-0 libgtk-3-0 libnspr4 libnss3 libpango-1.0-0
         libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6
         libxfixes3 libxkbcommon0 libxrandr2 xdg-utils
         default-jre-headless nodejs npm
 
-    - echo "Установка Google Chrome (стабильная версия)"
-    # Создаем директорию для ключей, если её нет
+    - echo "Установка Google Chrome"
+    # Современный способ добавления ключа (без устаревшего apt-key)
     - mkdir -p /usr/share/keyrings
-    # Скачиваем и добавляем GPG ключ (новый способ, без apt-key)
     - curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome.gpg
-    # Добавляем репозиторий с указанием ключа
     - echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main" | tee /etc/apt/sources.list.d/google-chrome.list
-    # Обновляем и устанавливаем Chrome
     - apt-get update -y
     - apt-get install -y --no-install-recommends google-chrome-stable
 
-    - echo "Установка ChromeDriver, соответствующего версии Chrome"
+    - echo "Установка ChromeDriver, точно соответствующего версии Chrome"
     - CHROME_VERSION=$(google-chrome --version | awk '{print $3}')
     - wget -O /tmp/chromedriver.zip https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chromedriver-linux64.zip
     - unzip /tmp/chromedriver.zip -d /usr/local/bin/
@@ -105,13 +100,14 @@ tests:
     - |
       set +e
       echo "Запуск тестов"
-      pytest -m "ui" -v --alluredir=allure-results
+      # Запускаем с флагом --capture=no для вывода логов в консоль
+      pytest -m "ui" -v --capture=no --alluredir=allure-results
 
       status=$?
       echo "Pytest exit code $status"
 
       echo "Генерация отчёта Allure"
-      allure generate allure-results --clean -o allure-report || echo "Allure generation failed"
+      allure generate allure-results --clean -o allure-report || echo "Allure generation skipped"
 
       exit $status
 
