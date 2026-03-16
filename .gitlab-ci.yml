@@ -95,20 +95,15 @@ tests:
     - |
       set +e
       echo "Запуск тестов"
-      
-      # Можно запускать конкретные директории
-      # pytest tests/e2e/ -v --alluredir=allure-results  # Selenium тесты
-      # pytest tests/screenshots/ -v --alluredir=allure-results  # Playwright тесты
-      
-      # Или все тесты сразу
-      pytest -m "ui" --alluredir=allure-results
-
+      pytest tests/e2e/ -v --alluredir=allure-results
       status=$?
-      echo "Pytest exit code $status"
-
+      
+      # Сохраняем все логи из /tmp
+      echo "Сохранение логов..."
+      cp /tmp/chromedriver*.log . || true
+      
       echo "Генерация отчёта Allure"
       allure generate allure-results --clean -o allure-report
-
       exit $status
 
   artifacts:
@@ -116,6 +111,7 @@ tests:
     paths:
       - allure-results
       - allure-report
+      - "*.log"  # Сохраняем все лог-файлы
     expire_in: 7 days
 
 ruff:

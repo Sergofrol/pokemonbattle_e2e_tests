@@ -1,6 +1,8 @@
 import sys
 import os
 import io
+import tempfile
+
 import pytest
 
 from http import HTTPStatus
@@ -11,6 +13,7 @@ import requests
 from PIL import Image, ImageChops
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
 from dotenv import load_dotenv
 
 from data.api_constanse import ENDPOINT_ME, ENDPOINT_CANCEL_PREMIUM, ENDPOINT_PAYMENTS
@@ -28,7 +31,7 @@ def load_env():
 def driver():
     opts = Options()
 
-    # ВКЛЮЧАЕМ headless режим - ЭТО ПРАВИЛЬНО!
+    # ВКЛЮЧАЕМ headless режим
     opts.headless = True
 
     # Критические аргументы для Docker
@@ -37,11 +40,52 @@ def driver():
     opts.add_argument("--disable-gpu")
     opts.add_argument("--window-size=1920,1080")
 
-    driver = webdriver.Chrome(options=opts)
-    driver.set_window_size(1920, 1080)  # ВАЖНО: вместо maximize_window
+    # ДОБАВЛЯЕМ ЛОГИРОВАНИЕ
+    log_file = tempfile.NamedTemporaryFile(suffix='.log', delete=False)
+    opts.add_argument("--verbose")
+    opts.add_argument(f"--log-path={log_file.name}")
 
-    yield driver
-    driver.quit()
+    # Создаем сервис с логами
+    service = Service(log_output=log_file.name)
+
+    # ОБЪЯВЛЯЕМ ПЕРЕМЕННУЮ ДО БЛОКА TRY
+    driver = None
+
+    try:
+        print(f"\n🔍 Создание Chrome драйвера...")
+        print(f"📝 Лог будет сохранен в: {log_file.name}")
+
+        driver = webdriver.Chrome(service=service, options=opts)
+        driver.set_window_size(1920, 1080)
+
+        # Сохраняем путь к логу
+        driver.log_path = log_file.name
+
+        yield driver
+
+    except Exception as e:
+        print(f"\n❌ Ошибка при создании драйвера: {e}")
+        # Читаем лог при ошибке
+        if os.path.exists(log_file.name):
+            print("\n" + "=" * 60)
+            print("СОДЕРЖИМОЕ ЛОГА CHROMEDRIVER:")
+            print("=" * 60)
+            with open(log_file.name, 'r') as f:
+                print(f.read())
+        raise
+
+    finally:
+        # В конце теста читаем лог
+        if driver and hasattr(driver, 'log_path') and os.path.exists(driver.log_path):
+            print("\n" + "=" * 60)
+            print("ЛОГ CHROMEDRIVER (ПОСЛЕ ТЕСТА):")
+            print("=" * 60)
+            with open(driver.log_path, 'r') as f:
+                print(f.read())
+
+        # Закрываем драйвер только если он был создан
+        if driver:
+            driver.quit()
 
 
 @pytest.fixture(scope="function")
