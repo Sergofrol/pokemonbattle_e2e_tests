@@ -52,8 +52,8 @@ def driver():
     driver = None
 
     try:
-        print(f"\n🔍 Создание Chrome драйвера...")
-        print(f"📝 Лог будет сохранен в: {log_file.name}")
+        print(f"\nСоздание Chrome драйвера...")
+        print(f"Лог будет сохранен в: {log_file.name}")
 
         driver = webdriver.Chrome(service=service, options=opts)
         driver.set_window_size(1920, 1080)
@@ -64,7 +64,7 @@ def driver():
         yield driver
 
     except Exception as e:
-        print(f"\n❌ Ошибка при создании драйвера: {e}")
+        print(f"\n Ошибка при создании драйвера: {e}")
         # Читаем лог при ошибке
         if os.path.exists(log_file.name):
             print("\n" + "=" * 60)
