@@ -1,0 +1,16 @@
+[MASTER]
+ignore = .git,__pycache__,build,dist,venv,.venv,env,.tox,.eggs,docs,old
+
+
+[MESSAGES CONTROL]
+disable = C0114
+
+
+[FORMAT]
+# Аналог max-line-length = 100
+max-line-length = 100
+
+
+[BASIC]
+# Разрешенные короткие имена (как в flake8 обычно не проверяется)
+good-names = i, j, k, ex, Run, main, logger, app, db, ui
